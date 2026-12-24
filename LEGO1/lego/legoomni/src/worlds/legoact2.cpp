@@ -276,9 +276,11 @@ MxLong LegoAct2::Notify(MxParam& p_param)
 
 	if (m_worldStarted) {
 		switch (param.GetNotification()) {
-		case c_notificationEndAction:
-			result = HandleEndAction((MxEndActionNotificationParam&) p_param);
+		case c_notificationEndAction: {
+			MxEndActionNotificationParam& param = (MxEndActionNotificationParam&) p_param;
+			result = HandleEndAction(param);
 			break;
+		}
 		case c_notificationAct2Brick:
 			SoundManager()->GetCacheSoundManager()->Play("28bng", NULL, FALSE);
 
@@ -288,7 +290,7 @@ MxLong LegoAct2::Notify(MxParam& p_param)
 
 				LegoEntity* entity = (LegoEntity*) param.GetSender();
 
-				Mx3DPointFloat pepperToBrick((float*) entity->GetROI()->GetWorldPosition());
+				Mx3DPointFloat pepperToBrick(entity->GetROI()->GetWorldPosition());
 				Mx3DPointFloat pepperPosition(m_pepper->GetWorldPosition());
 				Mx3DPointFloat position(pepperPosition);
 
@@ -315,13 +317,14 @@ MxLong LegoAct2::Notify(MxParam& p_param)
 
 				m_state = LegoAct2::e_allPiecesCollected;
 				m_timeSinceLastStage = 0;
-				((LegoPathActor*) m_pepper->GetEntity())->SetActorState(LegoPathActor::c_disabled);
+				LegoPathActor* actor = (LegoPathActor*) m_pepper->GetEntity();
+				actor->SetActorState(LegoPathActor::c_disabled);
 			}
 			break;
 		case c_notificationPathStruct: {
-			MxTrace("trigger %d\n", ((LegoPathStructNotificationParam&) p_param).GetData());
-
 			LegoPathStructNotificationParam& param = (LegoPathStructNotificationParam&) p_param;
+			MxTrace("trigger %d\n", param.GetData());
+
 			LegoEntity* entity = (LegoEntity*) param.GetSender();
 
 			if (m_ambulance == NULL) {
